@@ -46,4 +46,6 @@ void map_free(Map *m);
 int get_map_gid(const Map *m, const int *cells, int x, int y);
 bool get_collision_gid(const Map *m, int x, int y);
 
+const MapSpawn* map_find_spawn(const Map *m, const char *name);
+
 #endif /* SDL_RPG_TILED_MAP_H */

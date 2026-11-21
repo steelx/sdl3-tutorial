@@ -1,5 +1,6 @@
 
 #include "atlas.h"
+#include "character_render.h"
 #include "tiled_map.h"
 #include <map_render.h>
 #include <config.h>
@@ -13,6 +14,7 @@ static void debug_draw(Game *g);
 void map_render(Game *g)
 {
   cell_draw(g, g->map.ground);
+  character_draw(g, &g->hero);
 
   // draw the layers
   for (size_t i = 0; i < g->map.layer_count; ++i)

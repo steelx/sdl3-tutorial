@@ -18,6 +18,8 @@ add_executable(${PROJECT_NAME}
   src/tiled_map.c
   src/map_render.c
   src/atlas.c
+  src/character.c
+  src/character_render.c
 )
 
 # Tell the compiler to look inside include/ for header files

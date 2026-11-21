@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "character.h"
 #include "tiled_map.h"
 
 typedef struct {
@@ -14,6 +15,8 @@ typedef struct {
   SDL_Renderer *renderer;
   bool running;
   Map map;
+  Character hero;
+  SDL_Texture *walk;
   SDL_Texture *atlas;
   bool debug;
 } Game;

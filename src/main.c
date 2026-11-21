@@ -1,3 +1,4 @@
+#include "character.h"
 #include "map_render.h"
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
@@ -25,6 +26,21 @@ bool start(Game *g)
 
   if (!map_read(&g->map, "maps/small_room.json")) return false;
   if (!map_texture(g, &g->map)) return false;
+
+  g->walk = IMG_LoadTexture(g->renderer, "assets/walk_cycle.png");
+  if (!g->walk) return false;
+  SDL_SetTextureScaleMode(g->walk, SDL_SCALEMODE_PIXELART);
+
+  const MapSpawn *hero_spawn = map_find_spawn(&g->map, "hero"); // tx, ty
+  if (!hero_spawn) {
+    SDL_SetError("start: hero spawn not found!");
+    return false;
+  }
+
+  character_place(
+    &g->hero, character_def("hero"),
+    hero_spawn->tx, hero_spawn->ty, DIR_DOWN
+  );
 
   printf("map=%dx%d tile=%dx%d\n", g->map.width, g->map.height, g->map.tile_width, g->map.tile_height);
   printf("atlas: %s, tile_count=%d, image: %dx%d\n", g->map.image, g->map.tile_count, g->map.image_width, g->map.image_height);
@@ -61,6 +77,9 @@ void draw(Game *g)
 
 void stop(Game *g)
 {
+  SDL_DestroyTexture(g->walk);
+  SDL_DestroyTexture(g->atlas);
+  map_free(&g->map);
   SDL_DestroyRenderer(g->renderer);
   SDL_DestroyWindow(g->window);
   SDL_Quit();
@@ -72,13 +91,6 @@ void input(Game *g, SDL_Keycode key)
   if (key == SDLK_F1) g->debug = !g->debug;
 }
 
-void rectangle(Game *g, int x, int y, int w, int h, SDL_Color c)
-{
-  SDL_SetRenderDrawColor(g->renderer, c.r, c.g, c.b, c.a);
-
-  SDL_FRect box = {x, y, w, h};
-  SDL_RenderFillRect(g->renderer, &box);
-}
 
 bool map_texture(Game *g, const Map *m)
 {

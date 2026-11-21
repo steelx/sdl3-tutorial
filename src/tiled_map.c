@@ -384,6 +384,16 @@ bool get_collision_gid(const Map *m, int x, int y)
   return m->collsions[(size_t)y*m->width + x];
 }
 
+const MapSpawn* map_find_spawn(const Map *m, const char *name)
+{
+  for (size_t i = 0; i < m->spawn_count; ++i)
+  {
+    if (strcmp(m->spawns[i].name, name) == 0) return &m->spawns[i];
+  }
+
+  return NULL;
+}
+
 void map_free(Map *m)
 {
   if (!m) return;
