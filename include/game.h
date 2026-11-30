@@ -16,9 +16,15 @@ typedef struct {
   bool running;
   Map map;
   Character hero;
+  Direction held;
   SDL_Texture *walk;
   SDL_Texture *atlas;
   bool debug;
 } Game;
+
+bool try_move(Game *g, Character *c, Direction d);
+void world_input(Game *g, SDL_Keycode key, bool down);
+void world_update(Game *g, float dt);
+
 
 #endif /* SDL_RPG_GAME_H */

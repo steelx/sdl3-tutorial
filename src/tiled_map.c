@@ -384,6 +384,14 @@ bool get_collision_gid(const Map *m, int x, int y)
   return m->collsions[(size_t)y*m->width + x];
 }
 
+bool map_blocked(const Map *m, int tx, int ty)
+{
+  if (tx < 0 || ty < 0 || tx >= m->width || ty >= m->height) return true;
+
+  size_t idx = (size_t)ty*m->width + tx;
+  return m->collsions[idx] || m->ground[idx] == 0;
+}
+
 const MapSpawn* map_find_spawn(const Map *m, const char *name)
 {
   for (size_t i = 0; i < m->spawn_count; ++i)

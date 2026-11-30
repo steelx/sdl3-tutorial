@@ -71,4 +71,28 @@ static void debug_draw(Game *g)
 
     SDL_RenderRect(g->renderer, &mark);
   }
+
+  // Draw Collisions cells
+  SDL_SetRenderDrawBlendMode(g->renderer, SDL_BLENDMODE_BLEND);
+  SDL_SetRenderDrawColor(g->renderer, 200, 0, 200, 90);
+  for (int ty = 0; ty < g->map.height; ++ty) {
+    for (int tx = 0; tx < g->map.width; ++tx) {
+      if (map_blocked(&g->map, tx, ty)) {
+        SDL_FRect box = {tx*CELL, ty*CELL, CELL, CELL};
+        SDL_RenderFillRect(g->renderer, &box);
+      }
+    }
+  }
 }
+
+
+
+
+
+
+
+
+
+
+
+

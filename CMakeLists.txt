@@ -20,6 +20,8 @@ add_executable(${PROJECT_NAME}
   src/atlas.c
   src/character.c
   src/character_render.c
+  src/game.c
+  src/animation.c
 )
 
 # Tell the compiler to look inside include/ for header files

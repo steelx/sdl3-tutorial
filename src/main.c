@@ -42,29 +42,14 @@ bool start(Game *g)
     hero_spawn->tx, hero_spawn->ty, DIR_DOWN
   );
 
-  printf("map=%dx%d tile=%dx%d\n", g->map.width, g->map.height, g->map.tile_width, g->map.tile_height);
-  printf("atlas: %s, tile_count=%d, image: %dx%d\n", g->map.image, g->map.tile_count, g->map.image_width, g->map.image_height);
-  printf("ground[10,1]=%d\n", get_map_gid(&g->map, g->map.ground, 10, 1));
-  printf("collision[10,1]=%d\n", get_collision_gid(&g->map, 10, 1));
-  printf("visual layers=%zu\n",g->map.layer_count);
-
-
-  printf("prop_count=%zu\n",g->map.prop_count);
-  printf("spawn_count=%zu\n",g->map.spawn_count);
-  for(size_t i=0;i<g->map.spawn_count;++i) {
-    printf(
-      "Spawn %s: (x,y=%d,%d) point=%d\n",
-      g->map.spawns[i].name,g->map.spawns[i].tx,g->map.spawns[i].ty,g->map.spawns[i].point
-    );
-  }
-
+  g->held = DIR_NONE;
   g->running = true;
   return true;
 }
 
 void update(Game *g, float dt)
 {
-  (void)g; (void)dt;
+  world_update(g, dt);
 }
 
 void draw(Game *g)
@@ -85,10 +70,11 @@ void stop(Game *g)
   SDL_Quit();
 }
 
-void input(Game *g, SDL_Keycode key)
+void input(Game *g, SDL_Keycode key, bool down)
 {
   if (key == SDLK_ESCAPE) g->running = false;
   if (key == SDLK_F1) g->debug = !g->debug;
+  world_input(g, key, down);
 }
 
 
@@ -125,7 +111,9 @@ int main(void) {
     {
       if (event.type == SDL_EVENT_QUIT) g.running = false;
       if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat)
-        input(&g, event.key.key);
+        input(&g, event.key.key, true);
+      else if (event.type == SDL_EVENT_KEY_UP)
+        input(&g, event.key.key, false);
     }
 
     Uint64 now = SDL_GetTicksNS();

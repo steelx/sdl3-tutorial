@@ -1,5 +1,6 @@
 
-#include "character.h"
+#include <character.h>
+#include <animation.h>
 #include <character_render.h>
 #include <config.h>
 
@@ -21,7 +22,8 @@ void character_draw(Game *g, const Character *c)
   };
 
   float w = fw*SCALE, h = fh*SCALE;
-  float x = c->tx*CELL, y = (c->ty+1)*CELL;
+  float tx, ty; character_position(c, &tx, &ty);
+  float x = tx*CELL, y = (ty+1)*CELL;
   SDL_FRect dest = {
     x+(CELL-w)/2, y-h, w, h
   };
