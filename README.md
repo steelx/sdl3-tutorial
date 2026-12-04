@@ -2,8 +2,6 @@
 
 Building a JRPG Game in C; based on native C17 [starter-boilerplate](https://github.com/steelx/simple-c-boilerplate) using Clang, CMake, Ninja and CTest.
 
- - **NOTICE**: You CANNOT use these assets commercially, ONLY for hobby projects with credits (cc. gridshift.dev).
-
  - If you found this code useful or you love it, you can follow me on [x.com/ajinkyax](https://x.com/ajinkyax) or Subscribe on [Youtube.com/@gridshiftdev](https://www.youtube.com/@GridShiftDev)
 
 ## Build, run and test
@@ -32,3 +30,11 @@ ctest --preset release
 ./build/release/sdl_rpg
 ```
 
+## License
+
+- **Source Code (`src/`, `include/`, `tests/`):** Licensed under the [GNU General Public License v3.0](LICENSE).
+- **Game Assets (`assets/`, `maps/`):** Licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](assets/LICENSE.txt).
+  - **Non-commercial use only:** You may not use or sell these assets in commercial projects.
+  - **Attribution required:** If you use these assets in a public non-profit project, you must credit **Ajinkya Borade (`youtube.com/@GridShiftDev`)** and link to [github.com/steelx/sdl3-tutorial](https://github.com/steelx/sdl3-tutorial).
+
+If you found this code useful or enjoyed the tutorial series, follow on [X (@ajinkyax)](https://x.com/ajinkyax) or subscribe on [YouTube (@gridshiftdev)](https://youtube.com/c/gridshiftdev).
