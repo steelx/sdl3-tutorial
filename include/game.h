@@ -17,6 +17,7 @@ typedef struct {
   Map map;
   Character hero;
   Direction held;
+  float camera_x, camera_y;
   SDL_Texture *walk;
   SDL_Texture *atlas;
   bool debug;

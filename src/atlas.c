@@ -13,11 +13,11 @@ void tile_draw(Game *g, int gid, int x, int y)
   int ty = idx / g->map.columns;
 
   SDL_FRect source = {
-    tx*g->map.tile_width, ty*g->map.tile_height,
-    g->map.tile_width, g->map.tile_height
+    tx*g->map.tile_width, ty*g->map.tile_height, // NOLINT(bugprone-narrowing-conversions)
+    g->map.tile_width, g->map.tile_height // NOLINT(bugprone-narrowing-conversions)
   };
 
-  SDL_FRect dest = {x, y, CELL, CELL};
+  SDL_FRect dest = {(float)x-g->camera_x, (float)y-g->camera_y, CELL, CELL};
   SDL_RenderTexture(g->renderer, g->atlas, &source, &dest);
 }
 

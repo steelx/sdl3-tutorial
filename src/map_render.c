@@ -34,9 +34,10 @@ void map_render(Game *g)
 
 static void cell_draw(Game *g, const int *cells)
 {
-  for(int y = 0; y < g->map.height; ++y)
+  int tx = (int)g->camera_x/CELL, ty = (int)g->camera_y/CELL;
+  for(int y = ty; y < g->map.height; ++y)
   {
-    for(int x = 0; x < g->map.width; ++x)
+    for(int x = tx; x < g->map.width; ++x)
     {
       int gid = get_map_gid(&g->map, cells, x, y);
       tile_draw(g, gid, x*CELL, y*CELL);
@@ -63,7 +64,7 @@ static void debug_draw(Game *g)
 
     const float inset = s->point ? 10 : 2;
     SDL_FRect mark = {
-      (s->tx*CELL)+inset, (s->ty*CELL)+inset,
+      (s->tx*CELL)+inset-g->camera_x, (s->ty*CELL)+inset-g->camera_y,
       CELL-inset, CELL-inset
     };
     SDL_Color c = s->point ? (SDL_Color){255,0,0,255} : (SDL_Color){0,255,0,255};
@@ -78,7 +79,7 @@ static void debug_draw(Game *g)
   for (int ty = 0; ty < g->map.height; ++ty) {
     for (int tx = 0; tx < g->map.width; ++tx) {
       if (map_blocked(&g->map, tx, ty)) {
-        SDL_FRect box = {tx*CELL, ty*CELL, CELL, CELL};
+        SDL_FRect box = {(tx*CELL)-g->camera_x, (ty*CELL)-g->camera_y, CELL, CELL};
         SDL_RenderFillRect(g->renderer, &box);
       }
     }

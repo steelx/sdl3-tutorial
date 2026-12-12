@@ -1,5 +1,6 @@
 
 
+#include "camera.h"
 #include "tiled_map.h"
 #include <character.h>
 #include <game.h>
@@ -34,6 +35,7 @@ void world_update(Game *g, float dt) {
   if (!g->hero.moving && g->held != DIR_NONE) {
     try_move(g, &g->hero, g->held);
   }
+  camera_follow(g);
 }
 
 

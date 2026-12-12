@@ -1,3 +1,4 @@
+#include "camera.h"
 #include "character.h"
 #include "map_render.h"
 #include <SDL3/SDL.h>
@@ -42,6 +43,7 @@ bool start(Game *g)
     hero_spawn->tx, hero_spawn->ty, DIR_DOWN
   );
 
+  camera_follow(g);
   g->held = DIR_NONE;
   g->running = true;
   return true;

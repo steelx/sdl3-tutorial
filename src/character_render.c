@@ -25,7 +25,7 @@ void character_draw(Game *g, const Character *c)
   float tx, ty; character_position(c, &tx, &ty);
   float x = tx*CELL, y = (ty+1)*CELL;
   SDL_FRect dest = {
-    x+(CELL-w)/2, y-h, w, h
+    (x+(CELL-w)/2)-g->camera_x, y-h-g->camera_y, w, h
   };
 
   SDL_RenderTexture(g->renderer, g->walk, &src, &dest);
