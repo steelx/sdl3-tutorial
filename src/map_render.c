@@ -1,36 +1,41 @@
 
 #include "atlas.h"
+#include "character.h"
 #include "character_render.h"
+#include "game.h"
 #include "tiled_map.h"
 #include <map_render.h>
 #include <config.h>
 #include <stddef.h>
 
 static void cell_draw(Game *g, const int *cells);
-static void props_draw(Game *g);
+static void depth_draw(Game *g);
 static void debug_draw(Game *g);
-
+static void layers_draw(Game *g, bool above);
 
 void map_render(Game *g)
 {
   cell_draw(g, g->map.ground);
-  character_draw(g, &g->hero);
 
-  // draw the layers
-  for (size_t i = 0; i < g->map.layer_count; ++i)
-  {
-    const MapLayer *l = &g->map.layers[i];
-    if (!l->visible) continue;
+  layers_draw(g, false);
+  depth_draw(g);
+  layers_draw(g, true);
 
-    SDL_SetTextureAlphaModFloat(g->atlas, l->opacity);
-    cell_draw(g, l->cells);
-  }
-
-  props_draw(g);
   SDL_SetTextureAlphaModFloat(g->atlas, 1);
   if (g->debug) debug_draw(g);
 }
 
+static void layers_draw(Game *g, bool above)
+{
+  for (size_t i = 0; i<g->map.layer_count; ++i)
+  {
+    const MapLayer *l = &g->map.layers[i];
+    if (!l->visible || l->above != above) continue;
+    SDL_SetTextureAlphaModFloat(g->atlas, l->opacity);
+    cell_draw(g, l->cells);
+  }
+  SDL_SetTextureAlphaModFloat(g->atlas, 1);
+}
 
 static void cell_draw(Game *g, const int *cells)
 {
@@ -45,13 +50,45 @@ static void cell_draw(Game *g, const int *cells)
   }
 }
 
-
-static void props_draw(Game *g)
+static Drawable actor_drawable(const Character *c)
 {
+  float tx, ty; character_position(c, &tx, &ty);
+  return (Drawable){(ty+1)*TILE, NULL, c};
+}
+
+static void depth_draw(Game *g)
+{
+  Drawable* items = g->drawables;
+  size_t n = 0;
+
   for (size_t i = 0; i < g->map.prop_count; ++i)
   {
-    const MapProp *prop = &g->map.props[i];
-    tile_draw(g, prop->gid, prop->x*SCALE, (prop->y - prop->height)*SCALE);
+    const MapProp* p = &g->map.props[i];
+    items[n++] = (Drawable){p->sort_y, p, NULL};
+  }
+
+  items[n++] = actor_drawable(&g->hero);
+
+  // insertion sort
+  for (size_t i = 1; i<n; ++i)
+  {
+    Drawable copy_i = items[i];
+    size_t j = i;
+    for (; j > 0 && items[j-1].depth > copy_i.depth; --j)
+    {
+      items[j] = items[j-1];
+    }
+
+    items[j] = copy_i;
+  }
+
+  for (size_t i = 0; i < n; ++i)
+  {
+    const MapProp *prop = items[i].prop;
+    if (prop)
+      tile_draw(g, prop->gid, prop->x*SCALE, (prop->y - prop->height)*SCALE);
+    else
+      character_draw(g, items[i].actor);
   }
 }
 

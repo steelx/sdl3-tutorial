@@ -43,6 +43,12 @@ bool start(Game *g)
     hero_spawn->tx, hero_spawn->ty, DIR_DOWN
   );
 
+  g->drawables = calloc(g->map.prop_count+1, sizeof(*g->drawables));
+  if (!g->drawables) {
+    SDL_SetError("drawables out of memory!");
+    return false;
+  }
+
   camera_follow(g);
   g->held = DIR_NONE;
   g->running = true;
@@ -66,6 +72,7 @@ void stop(Game *g)
 {
   SDL_DestroyTexture(g->walk);
   SDL_DestroyTexture(g->atlas);
+  free(g->drawables);
   map_free(&g->map);
   SDL_DestroyRenderer(g->renderer);
   SDL_DestroyWindow(g->window);

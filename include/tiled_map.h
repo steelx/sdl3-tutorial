@@ -1,7 +1,6 @@
 #ifndef SDL_RPG_TILED_MAP_H
 #define SDL_RPG_TILED_MAP_H
 
-#include <stdbool.h>
 #include <stddef.h>
 
 #define MAP_MAX_W 32
@@ -11,6 +10,7 @@ typedef struct {
   int gid;
   char name[32];
   int x, y, width, height;
+  float sort_y;/* custom properties; sort_y added in Tiled Map Editor */
 } MapProp;
 
 typedef struct {
@@ -26,6 +26,7 @@ typedef struct {
   int *cells;
   bool visible;
   float opacity;
+  bool above;
 } MapLayer;
 
 typedef struct {

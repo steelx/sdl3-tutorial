@@ -92,6 +92,12 @@
                  "id":6,
                  "name":"",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"sort_y",
+                         "type":"float",
+                         "value":96
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,

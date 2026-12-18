@@ -41,6 +41,15 @@ static bool map_int(const cJSON *o, const char *key, bool required, int fallback
   return true;
 }
 
+static bool map_float(const cJSON *o, const char *key, bool required, float fallback, float *out)
+{
+  double n;
+  if (!map_number(o, key, required, fallback, &n)) return false;
+
+  *out = (float)n;
+  return true;
+}
+
 static bool map_bool(const cJSON *o, const char *key, bool fallback, bool *out)
 {
   const cJSON *val = cJSON_GetObjectItemCaseSensitive(o, key);
@@ -62,6 +71,21 @@ static bool map_string_eq(const cJSON *o, const char *key, const char *expected,
   if (!val && !required) return true;
 
   return cJSON_IsString(val) && !strcmp(val->valuestring, expected);
+}
+
+static const cJSON* property(const cJSON* o, const char *name)
+{
+  const cJSON* list = cJSON_GetObjectItemCaseSensitive(o, "properties");
+  if (!cJSON_IsArray(list)) return NULL;
+
+  const cJSON* item;
+  cJSON_ArrayForEach(item, list)
+  {
+    const cJSON* val = cJSON_GetObjectItemCaseSensitive(item, "name");
+    if (val && cJSON_IsString(val) && strcmp(val->valuestring, name) == 0) return item;
+  }
+
+  return NULL;
 }
 
 static bool map_tilesets(Map *m, const cJSON *o, const char *path)
@@ -130,7 +154,7 @@ static bool map_gid(const cJSON *v, int count, int *out)
   return true;
 }
 
-static bool map_layer(Map *m, const cJSON *layer, bool *ground_seen, bool *collision_seen)
+static bool map_layer(Map *m, const cJSON *layer, bool *ground_seen, bool *collision_seen, bool *character_seen)
 {
   const cJSON *name = cJSON_GetObjectItemCaseSensitive(layer, "name");
   if (!cJSON_IsString(name)) return false;
@@ -159,6 +183,8 @@ static bool map_layer(Map *m, const cJSON *layer, bool *ground_seen, bool *colli
     bool is_props = strcmp("props", name->valuestring) == 0;
     bool is_spawn = strcmp("characters", name->valuestring) == 0;
 
+    if (is_spawn) *character_seen = true;
+
     const cJSON *o;
     cJSON_ArrayForEach(o, objects) {
       if (!cJSON_IsObject(o)) continue;
@@ -185,6 +211,10 @@ static bool map_layer(Map *m, const cJSON *layer, bool *ground_seen, bool *colli
 
         if (cJSON_IsString(o_name))
           snprintf(next_prop->name, sizeof(next_prop->name), "%s", o_name->valuestring);
+
+        const cJSON* sort_y = property(o, "sort_y");
+        if (sort_y) map_float(sort_y, "value", false, (float)next_prop->y, &next_prop->sort_y);
+        else next_prop->sort_y = (float)next_prop->y;
       }
 
       if (next_spawn)
@@ -222,6 +252,7 @@ static bool map_layer(Map *m, const cJSON *layer, bool *ground_seen, bool *colli
     next_layer->opacity = (float)opacity;
     next_layer->visible = visible;
     next_layer->cells = calloc((size_t)w*h, sizeof *next_layer->cells);
+    next_layer->above = *character_seen;
   }
 
   const cJSON *data = cJSON_GetObjectItemCaseSensitive(layer, "data");
@@ -251,6 +282,7 @@ static bool map_parse(const cJSON *root, Map *m, const char *path)
   if (!cJSON_IsObject(root)) return false;
 
   bool infinite, ground, collision = false;
+  bool bIsCharacterSeen = false;
   if (
     !map_string_eq(root, "type", "map", false) ||
     !map_string_eq(root, "orientation", "orthogonal", true) ||
@@ -317,7 +349,7 @@ static bool map_parse(const cJSON *root, Map *m, const char *path)
   }
 
   cJSON_ArrayForEach(layer, layers) {
-    if (!map_layer(m, layer, &ground, &collision)) return false;
+    if (!map_layer(m, layer, &ground, &collision, &bIsCharacterSeen)) return false;
   }
 
   return true;

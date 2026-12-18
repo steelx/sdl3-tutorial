@@ -11,12 +11,19 @@
 #include "tiled_map.h"
 
 typedef struct {
+  float depth; /* bottom edge of the tile in pixels, the sort_y float value */
+  const MapProp* prop;
+  const Character* actor;
+} Drawable;
+
+typedef struct {
   SDL_Window *window;
   SDL_Renderer *renderer;
   bool running;
   Map map;
   Character hero;
   Direction held;
+  Drawable *drawables;/* depth_draw's buffer */
   float camera_x, camera_y;
   SDL_Texture *walk;
   SDL_Texture *atlas;

@@ -60,7 +60,11 @@
  </layer>
  <objectgroup id="5" name="props">
   <object id="5" name="flowerpot" gid="130" x="128" y="96" width="16" height="16"/>
-  <object id="6" gid="119" x="128" y="80" width="16" height="16"/>
+  <object id="6" gid="119" x="128" y="80" width="16" height="16">
+   <properties>
+    <property name="sort_y" type="float" value="96"/>
+   </properties>
+  </object>
   <object id="10" name="chest" gid="90" x="288" y="224" width="16" height="16"/>
  </objectgroup>
  <objectgroup id="6" name="characters">
